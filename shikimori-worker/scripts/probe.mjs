@@ -6,7 +6,16 @@ async function read(path) {
   if (response.headers.get('Access-Control-Allow-Origin') !== '*') throw Error('Missing CORS');
   return response;
 }
-const health = await (await read('/health')).json();
+// A newly created workers.dev hostname can briefly return 404 after deploy.
+let healthResponse;
+for (let attempt = 0; attempt < 8; attempt++) {
+  try { healthResponse = await read('/health'); break; }
+  catch (error) {
+    if (attempt === 7 || !String(error).includes('HTTP 404')) throw error;
+    await new Promise(resolve => setTimeout(resolve, 4000));
+  }
+}
+const health = await healthResponse.json();
 if (health.service !== 'waterfaq-shikimori') throw Error('Wrong Worker');
 console.log('health:', health.version);
 const catalog = await (await read('/v1/catalog?limit=1&page=1')).json();
