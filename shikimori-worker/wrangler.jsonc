@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "waterfaq-shikimori",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-11-08",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {"enabled": false},
+  "ratelimits": [
+    {"name": "REQUEST_LIMITER", "namespace_id": "92203", "simple": {"limit": 300, "period": 60}},
+    {"name": "UPSTREAM_LIMITER", "namespace_id": "92204", "simple": {"limit": 60, "period": 60}}
+  ]
+}

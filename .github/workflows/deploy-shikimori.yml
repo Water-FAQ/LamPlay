@@ -1,0 +1,42 @@
+name: Deploy shared Shikimori Worker
+on:
+  push:
+    branches: [main]
+    paths: ['shikimori-worker/**', '.github/workflows/deploy-shikimori.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: shikimori-cloudflare-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: shikimori-worker
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: shikimori-worker/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run dry-run
+      - name: Deploy independent Shikimori service
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: shikimori-worker
+          wranglerVersion: '4.158.0'
+          command: deploy
+      - name: Verify live catalog, ratings, studios, search and posters
+        run: node scripts/probe.mjs
