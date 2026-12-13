@@ -2,7 +2,7 @@
 
 Версия 0.1.0, 14.12.2026. Отдельный сервис `waterfaq-shikimori`, независимый от `lamplay-metadata`. Первый клиент: Shikimori 1.1.0. Подключение LamPlay выполняется после проверки пользователем.
 
-Базовый адрес: `https://waterfaq-shikimori.waterfaq.workers.dev`.
+Базовый адрес: `https://shikimori.waterfaq.workers.dev`.
 
 | GET-маршрут | Параметры | Ответ | Кеш |
 |---|---|---|---|

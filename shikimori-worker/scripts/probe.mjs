@@ -1,5 +1,5 @@
 // Fails the deployment check if any public feature is unavailable.
-const base = process.argv[2] || 'https://waterfaq-shikimori.waterfaq.workers.dev';
+const base = process.argv[2] || 'https://shikimori.waterfaq.workers.dev';
 async function read(path) {
   const response = await fetch(base + path, {signal: AbortSignal.timeout(25000), headers: {Origin: 'https://lampa.mx'}});
   if (!response.ok) throw Error(path + ': HTTP ' + response.status + ' ' + (await response.text()).slice(0, 160));
