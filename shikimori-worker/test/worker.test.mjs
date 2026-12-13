@@ -88,3 +88,10 @@ test('poster proxy returns only permitted image content', async () => {
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('Content-Type'), 'image/jpeg');
 });
+test('posters do not consume API quota and have their own rate limit', async () => {
+  const req = () => request('/v1/poster?url=' + encodeURIComponent('https://shikimori.io/uploads/poster/animes/1/b.jpeg'));
+  const blocked = {limit: async () => ({success: false})};
+  const fetch = async () => new Response(new Uint8Array([255, 216, 255]), {headers: {'Content-Type': 'image/jpeg'}});
+  assert.equal((await handle(req(), {UPSTREAM_LIMITER: blocked}, {}, {fetch})).status, 200);
+  assert.equal((await handle(req(), {POSTER_LIMITER: blocked}, {}, {fetch})).status, 429);
+});

@@ -103,7 +103,10 @@ function json(value, status = 200, extra = {}) {
   return new Response(JSON.stringify(value), {status, headers: {...headers(), 'Content-Type': 'application/json; charset=utf-8', ...extra}});
 }
 async function limitedBytes(response, max) {
-  if (Number(response.headers.get('Content-Length')) > max) throw new Fault(502, 'UPSTREAM_TOO_LARGE');
+  if (Number(response.headers.get('Content-Length')) > max) {
+    await response.body?.cancel();
+    throw new Fault(502, 'UPSTREAM_TOO_LARGE');
+  }
   const reader = response.body?.getReader();
   if (!reader) return new Uint8Array();
   const chunks = []; let total = 0;
@@ -121,7 +124,8 @@ async function limitedBytes(response, max) {
   return bytes;
 }
 async function load(spec, env, fetcher) {
-  if (env.UPSTREAM_LIMITER && !(await env.UPSTREAM_LIMITER.limit({key: 'shikimori'})).success) throw new Fault(429, 'UPSTREAM_RATE_LIMITED');
+  const limiter = spec.image ? env.POSTER_LIMITER : env.UPSTREAM_LIMITER;
+  if (limiter && !(await limiter.limit({key: 'shikimori'})).success) throw new Fault(429, 'UPSTREAM_RATE_LIMITED');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
   try {

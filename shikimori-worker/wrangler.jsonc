@@ -8,6 +8,7 @@
   "observability": {"enabled": false},
   "ratelimits": [
     {"name": "REQUEST_LIMITER", "namespace_id": "92203", "simple": {"limit": 300, "period": 60}},
-    {"name": "UPSTREAM_LIMITER", "namespace_id": "92204", "simple": {"limit": 60, "period": 60}}
+    {"name": "UPSTREAM_LIMITER", "namespace_id": "92204", "simple": {"limit": 60, "period": 60}},
+    {"name": "POSTER_LIMITER", "namespace_id": "92205", "simple": {"limit": 240, "period": 60}}
   ]
 }
